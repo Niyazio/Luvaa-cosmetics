@@ -2,24 +2,20 @@
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,fine=matchMedia('(hover:hover) and (pointer:fine)').matches,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ss=t=>t*t*(3-2*t);
 let L=null;if(!RM&&fine&&window.Lenis){L=new Lenis({lerp:.1,prevent:n=>!!n.closest('dialog')});const r=t=>{L.raf(t);requestAnimationFrame(r)};requestAnimationFrame(r)}
 $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=$(a.hash);if(!t)return;e.preventDefault();L?L.scrollTo(t,{offset:-70,duration:1.3}):t.scrollIntoView({behavior:RM?'auto':'smooth'})}));
-// scroll story
-const film=$('.film'),cv=$('#cv'),cx=cv.getContext('2d',{alpha:false}),N=+film.dataset.n,F=[],S=$$('.st'),dots=$$('.dots i'),B='#f9e7e8';let W,H,cur=0,last=-1,box;
-const load=i=>new Promise(r=>{if(F[i])return r();const m=new Image;m.onload=()=>{const k=()=>{F[i]=m;paint(true);r()};m.decode?m.decode().then(k,k):k()};m.onerror=r;m.src=`film/${String(i).padStart(2,'0')}.webp`});
-const size=()=>{const d=Math.min(devicePixelRatio||1,innerWidth<900?1.75:1.5);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);cx.imageSmoothingQuality='high';paint(true)};
-const key=(t,p)=>{for(let i=1;i<p.length;i++)if(t<=p[i][0]){const[a,x]=p[i-1],[b,y]=p[i];return x+(y-x)*ss((t-a)/(b-a))}return p.at(-1)[1]};
-function paint(f){const i=Math.round(cur);if(!f&&i===last)return;let k=i;while(k>0&&!F[k])k--;const m=F[k];if(!m)return;last=F[i]?i:-1;const t=i/(N-1),tall=W/H<1||W<=900;let w,h,x,y;
- if(tall){w=W*key(t,[[0,2.05],[.4,1.75],[.66,1.6],[1,1.42]]);h=w/1.6;x=W/2-.67*w;y=H*.71-h*.53}else{w=Math.max(W,H*1.6);h=w/1.6;x=W-w;y=(H-h)/2}
- cx.fillStyle=B;cx.fillRect(0,0,W,H);cx.drawImage(m,x,y,w,h);
- const g=(a,b)=>{const q=cx.createLinearGradient(0,a,0,b);q.addColorStop(0,'rgba(249,231,232,0)');q.addColorStop(1,B);cx.fillStyle=q;cx.fillRect(0,Math.min(a,b),W,Math.abs(b-a)+1)};if(y>0)g(y+60,y);if(y+h<H+1){g(y+h-70,y+h)}}
+// scroll story: transparent jar frames over the red stage
+const film=$('.film'),cv=$('#cv'),cx=cv.getContext('2d'),N=+film.dataset.n,F=[],S=$$('.st'),dots=$$('.dots i');let W,H,cur=0,last=-1;
+const load=i=>new Promise(r=>{if(F[i])return r();const m=new Image;m.onload=()=>{const k=()=>{F[i]=m;paint(true);r()};m.decode?m.decode().then(k,k):k()};m.onerror=r;m.src=`film/${String(i).padStart(2,'0')}.webp?v=2`});
+const size=()=>{const d=Math.min(devicePixelRatio||1,innerWidth<900?2:1.5);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);cx.imageSmoothingQuality='high';paint(true)};
+function paint(f){const i=Math.round(cur);if(!f&&i===last)return;let k=i;while(k>0&&!F[k])k--;const m=F[k];if(!m)return;last=F[i]?i:-1;const R=1100/840,tall=W/H<1||W<=900,w=tall?Math.min(W*1.34,H*.72*R)*(1-.2*cl((k/(N-1)-.5)/.35)):Math.min(W*.72,H*1.02*R),h=w/R;
+ cx.clearRect(0,0,W,H);cx.drawImage(m,tall?W/2-w/2:W*.66-w/2,tall?H*.63-h/2:H*.52-h/2,w,h)}
 let near=0;new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting||near)return;near=1;o.disconnect();load(0).then(async()=>{if(!RM)for(const s of[6,3,1])await Promise.all([...Array(N).keys()].filter(i=>i%s===0||i===N-1).map(load))})},{rootMargin:'1800px'}).observe(film);
 new ResizeObserver(size).observe(cv);size();
 const n=S.length,nav=$('.nav');
-const pars=$$('[data-par]').map(e=>({e,k:+e.dataset.par}));let run=0;
-const tick=()=>{let live=0;const V=innerHeight,r=film.getBoundingClientRect(),pr=pars.map(p=>p.e.parentNode.getBoundingClientRect());
+let run=0;
+const tick=()=>{let live=0;const V=innerHeight,r=film.getBoundingClientRect();
  D.body.classList.toggle('past',scrollY>V*.8);nav.classList.toggle('on',scrollY>44);
  if(!RM){if(r.bottom>-V&&r.top<V){const p=cl(-r.top/(r.height-H)),g=cl((p-.02)/.9)*(N-1);cur+=(g-cur)*.18;if(Math.abs(g-cur)<.02)cur=g;else live=1;paint();
-   S.forEach((s,i)=>{const a=i/n,b=(i+1)/n,o=(i?cl((p-a-.015)/.05):1)*(i<n-1?1-cl((p-b+.05)/.05):1);s.style.opacity=o;s.style.visibility=o<.02?'hidden':'visible';s.style.transform=`translateY(${p<a+.07&&i?26*(1-o):-26*(1-o)}px)`;dots[i].style.setProperty('--p',cl((p-a)*n))})}
-  pars.forEach((p,i)=>{const q=pr[i];if(q.bottom>0&&q.top<V)p.e.style.transform=`translate3d(0,${(cl((q.top+q.height/2)/V,-.2,1.2)-.5)*p.k*2}px,0)`})}
+   S.forEach((s,i)=>{const a=i/n,b=(i+1)/n,o=(i?cl((p-a-.015)/.05):1)*(i<n-1?1-cl((p-b+.05)/.05):1);s.style.opacity=o;s.style.visibility=o<.02?'hidden':'visible';s.style.transform=`translateY(${p<a+.07&&i?26*(1-o):-26*(1-o)}px)`;dots[i].style.setProperty('--p',cl((p-a)*n))})}}
  if(live)requestAnimationFrame(tick);else run=0};
 const kick=()=>{if(!run){run=1;requestAnimationFrame(tick)}};addEventListener('scroll',kick,{passive:true});addEventListener('resize',kick);kick();
 // pill switch with a sliding thumb
@@ -28,9 +24,9 @@ const pill=(el,cb)=>{const b=$$('button',el),m=$('i',el);let k=0;const mv=()=>{m
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 // hero: the jar lid rolls across and leaves the next slide behind a cream edge
 {const h=$('.hero'),A=$$('.hs article'),P=$('.hero .hpz'),sv=$('.crm'),c1=$('.c1'),c2=$('.c2'),ld=$('.ld'),li=$('img',ld),th=$('.hero .pill i'),n=A.length;
- let k=0,w=null,t0=performance.now(),ac=0,vis=1,hov=0,off=RM,raf=0,HW,HH,R,T=6500;
+ let k=0,w=null,t0=performance.now(),ac=0,vis=1,hov=0,off=RM,raf=0,HW,HH,R,T=5200;
  const ms=()=>{HW=h.clientWidth;HH=h.clientHeight;R=ld.offsetWidth/2;sv.setAttribute('viewBox',`0 0 ${HW} ${HH}`)};new ResizeObserver(ms).observe(h);ms();
- const set=pill($('.hero .pill'),i=>{if(i===(w?w.to:k))return;const s=i>k?-1:1;start(i,s);});
+ const set=pill($('.hero .pill'),i=>{if(i===(w?w.to:k))return;start(i,i?-1:1);});
  const bar=()=>th.style.setProperty('--p',off?0:cl(ac/T));
  const end=ok=>{const a=A[w.to],o=A[w.from];a.style.clipPath='';a.classList.remove('nx');if(ok){k=w.to;o.classList.remove('on');o.inert=true;a.classList.add('on');a.inert=false}else set(k);h.classList.remove('wip');w=null;ac=0;bar()};
  const start=(to,s,drag)=>{to=(to+n)%n;if(w)end(w.p>.5);if(to===k)return;h.classList.remove('boot');set(to);if(RM){w={from:k,to};return end(true)}
@@ -47,7 +43,7 @@ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   ld.style.transform=`translate3d(${X-R}px,${y-R}px,0)`;li.style.transform=`rotate(${w.rot}deg)`};
  const loop=t=>{raf=0;const d=Math.min(50,t-t0);t0=t;if(D.hidden)return;
   if(w){if(w.drag){w.p+=(w.g-w.p)*Math.min(1,d/70)}else{w.t+=d;const q=cl(w.t/w.d);w.p=w.a+(w.b-w.a)*(w.rel?1-Math.pow(1-q,3):ease(q));if(q>=1){end(w.b===1);raf=requestAnimationFrame(loop);return}}draw(d)}
-  else{if(!vis||off)return;if(!hov&&!$('dialog').open){ac+=d;if(ac>=T)start(k+1,-1);else bar()}}
+  else{if(!vis||off)return;if(!hov&&!$('dialog').open){ac+=d;if(ac>=T)start(k+1,k?1:-1);else bar()}}
   if(!raf)raf=requestAnimationFrame(loop)};
  function go(){if(!raf){t0=performance.now();raf=requestAnimationFrame(loop)}}
  P.classList.toggle('off',off);P.setAttribute('aria-label',off?'Play slides':'Pause slides');P.onclick=()=>{off=!off;P.classList.toggle('off',off);P.setAttribute('aria-label',off?'Play slides':'Pause slides');bar();go()};
@@ -72,7 +68,6 @@ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 // routine plays through step by step
 {const s=$('.night'),O=$$('.run',s);let k=0;const play=()=>{O.forEach((o,i)=>{o.hidden=i!==k;o.classList.remove('play')});void O[k].offsetWidth;O[k].classList.add('play')};const set=pill($('.pill',s),i=>{k=i;set(i);play()});$('.again',s).onclick=play;
  new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();play()}},{threshold:.35}).observe(O[0])}
-{const o=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('hold',!e.isIntersecting)));$$('.fl').forEach(f=>o.observe(f.parentNode))}
 // reviews
 {const R=window.REVIEWS||[],box=$('#rl'),sv=$('.stars svg').outerHTML;if(R.length){const t=$('.trk',box);R.forEach(r=>{const c=D.createElement('article');c.className='rc';const s=D.createElement('div');s.className='sr';s.setAttribute('role','img');s.setAttribute('aria-label',r.stars+' out of 5 stars');s.innerHTML=sv.repeat(cl(r.stars,1,5));c.append(s);if(r.photo){const m=new Image;m.src=r.photo;m.alt='Photo from '+r.name;m.loading='lazy';c.append(m)}const p=D.createElement('p');p.textContent=r.text;const b=D.createElement('b');b.textContent=r.name+(r.city?', '+r.city:'');c.append(p,b);t.append(c)});box.hidden=false}
  const f=$('#rf'),L5=$$('.stars label');f.addEventListener('change',()=>{const v=+(f.elements.stars.value||0);L5.forEach((l,i)=>l.classList.toggle('l',i<v))});
