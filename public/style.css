@@ -62,3 +62,4 @@ h1,h2,h3,.hh{font-optical-sizing:none;font-variation-settings:"opsz" 17;font-wei
 @media(min-width:901px){.hj{height:100%;bottom:-13%}.buy .pic img{width:122%;max-width:none;left:-11%;object-fit:contain}}
 .buy{overflow:hidden}.jars img{margin-right:calc(var(--j)*-.66)}@media(max-width:900px){.hh{font-variation-settings:"opsz" 20}.jars img{margin-right:calc(var(--j)*-.77)}.buy .pic img{width:126%;max-width:none;left:-13%;object-fit:contain}}
 .save{overflow:hidden}.jars img{margin-right:calc(var(--j)*-.79)}@media(max-width:900px){.jars img{margin-right:calc(var(--j)*-.88)}}
+@media(max-width:900px){.hj{--h:min(109vw,(clamp(590px,100svh - 66px,820px) - 290px - min(28.4vw,181px))/.56);width:auto;height:var(--h);top:auto;bottom:calc(238px - var(--h)*.2)}}
